@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hearthside — a pass-the-phone game that gets generations talking</title>
+<meta name="description" content="Hearthside is a free, offline-friendly conversation game for winter gatherings. Then & Now cards ask a teen and a grandparent the same question. Nothing leaves your device.">
+<meta name="theme-color" content="#1a0f0a">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<header class="top">
+  <a class="brand" href="./" aria-label="Hearthside home"><span class="flame" aria-hidden="true"></span>Hearthside</a>
+  <div class="top-actions">
+    <button class="chip" id="big-text" type="button" aria-pressed="false" data-testid="big-text">Aa Large text</button>
+    <button class="chip" id="mute" type="button" aria-pressed="true" data-testid="mute" aria-label="Sound off">🔇 Sound</button>
+  </div>
+</header>
+
+<main id="app" data-testid="app">
+  <!-- 1. Gather -->
+  <section class="screen" id="screen-gather" data-testid="screen-gather" aria-labelledby="gather-title">
+    <div class="hero">
+      <p class="eyebrow">CSC Winter Sparkathon · tech that connects people</p>
+      <h1 id="gather-title">Put the phones down.<br><em>Pass one around.</em></h1>
+      <p class="lede">Hearthside is a pass-the-phone conversation game for winter gatherings. <strong>Then &amp; Now</strong> cards ask a teen and a grandparent the very same question, so the table hears both answers. No account, no internet needed after loading, and nothing leaves this device.</p>
+    </div>
+    <div class="panel" id="players-panel">
+      <h2>Who is at the table?</h2>
+      <ul class="players" id="players" data-testid="players"></ul>
+      <form class="add" id="add-form" data-testid="add-form" autocomplete="off">
+        <label class="sr" for="new-name">Name</label>
+        <input id="new-name" name="name" maxlength="24" placeholder="Add a name (e.g. Nani)" data-testid="new-name">
+        <div class="gens" role="radiogroup" aria-label="Generation" id="gen-pick"></div>
+        <button class="btn" type="submit" data-testid="add-player">Add</button>
+      </form>
+      <h2>Pick a mood</h2>
+      <div class="moods" id="moods" data-testid="moods"></div>
+      <p class="hint" id="deck-hint" data-testid="deck-hint" aria-live="polite"></p>
+      <button class="btn btn-big" id="start" type="button" data-testid="start">Light the hearth →</button>
+    </div>
+  </section>
+
+  <!-- 2. Table -->
+  <section class="screen" id="screen-table" data-testid="screen-table" hidden aria-labelledby="turn-title">
+    <div class="table-grid">
+      <div class="stage">
+        <div class="turn" aria-live="polite">
+          <span class="avatar" id="turn-avatar" aria-hidden="true"></span>
+          <h2 id="turn-title" data-testid="turn-name"></h2>
+        </div>
+        <div class="deckzone">
+          <button class="deck" id="deck" type="button" data-testid="draw" aria-label="Draw a card">
+            <span class="deck-card"></span><span class="deck-card"></span><span class="deck-card"></span>
+            <span class="deck-label">Tap to draw</span>
+          </button>
+          <article class="card" id="card" data-testid="card" hidden aria-live="polite">
+            <p class="card-kind" id="card-kind" data-testid="card-kind"></p>
+            <p class="card-text" id="card-text" data-testid="card-text"></p>
+            <p class="card-bridge" id="card-bridge" data-testid="card-bridge" hidden></p>
+          </article>
+        </div>
+        <div class="actions" id="card-actions" hidden>
+          <label class="memory">
+            <span>Save a one-line memory (optional)</span>
+            <input id="memory" maxlength="140" placeholder="Nani once sledded down a hill on a tea tray" data-testid="memory">
+          </label>
+          <div class="row">
+            <button class="btn" id="answered" type="button" data-testid="answered">We answered it ✓</button>
+            <button class="btn ghost" id="swap" type="button" data-testid="swap">Swap card <span id="swaps-left"></span></button>
+            <button class="btn ghost" id="invite" type="button" data-testid="invite">Ask someone far away</button>
+          </div>
+          <p class="toast" id="toast" data-testid="toast" role="status"></p>
+        </div>
+      </div>
+      <aside class="jarpanel">
+        <h2>Memory jar</h2>
+        <div class="jar" id="jar" data-testid="jar" aria-label="0 stories shared"><div class="jar-glass"></div><div class="embers" id="embers"></div></div>
+        <p class="jar-count"><span id="story-count" data-testid="story-count" data-value="0">0</span> stories shared</p>
+        <ol class="memories" id="memories" data-testid="memories"></ol>
+        <button class="btn ghost" id="finish" type="button" data-testid="finish">Make our keepsake</button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 3. Keepsake -->
+  <section class="screen" id="screen-keepsake" data-testid="screen-keepsake" hidden aria-labelledby="keep-title">
+    <h2 id="keep-title" class="center">Your keepsake</h2>
+    <p class="lede center">Download it, print it for the fridge, or text it to the cousin who could not make it.</p>
+    <div class="keep-wrap"><canvas id="keepsake" width="1080" height="1350" data-testid="keepsake" role="img" aria-label="Keepsake card"></canvas></div>
+    <div class="row center">
+      <a class="btn" id="download" download="hearthside-keepsake.png" href="#" data-testid="download">Download PNG</a>
+      <button class="btn ghost" id="again" type="button" data-testid="again">Keep playing</button>
+      <button class="btn ghost danger" id="forget" type="button" data-testid="forget">Forget everything</button>
+    </div>
+  </section>
+
+  <!-- Far-away invite view -->
+  <section class="screen" id="screen-invite" data-testid="screen-invite" hidden aria-labelledby="invite-title">
+    <div class="invite">
+      <p class="eyebrow">A question from home</p>
+      <h1 id="invite-title"><span id="invite-from" data-testid="invite-from"></span> asked you:</h1>
+      <article class="card show"><p class="card-kind">Then &amp; Now</p><p class="card-text" id="invite-text" data-testid="invite-text"></p></article>
+      <p class="lede">Call them back with your answer tonight. Hearthside never stores or sends anything; this link only carries the question.</p>
+      <a class="btn" href="./" data-testid="invite-start">Start your own table</a>
+    </div>
+  </section>
+</main>
+
+<div class="handoff" id="handoff" data-testid="handoff" hidden role="dialog" aria-modal="true" aria-labelledby="handoff-title">
+  <div class="handoff-inner">
+    <span class="avatar big" id="handoff-avatar" aria-hidden="true"></span>
+    <p>Pass the phone to</p>
+    <h2 id="handoff-title" data-testid="handoff-name"></h2>
+    <button class="btn btn-big" id="handoff-go" type="button" data-testid="handoff-go">I've got it</button>
+  </div>
+</div>
+
+<footer class="foot">
+  <p>Built for the CSC Winter Sparkathon. Open source (MIT). Works offline once loaded; names and memories stay in this browser's local storage until you tap “Forget everything”.</p>
+</footer>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
