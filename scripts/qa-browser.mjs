@@ -117,6 +117,8 @@ async function suite(label, viewport) {
   ok('handoff overlay appears', await page.$eval('[data-testid="handoff"]', (e) => !e.hidden));
   ok('handoff names the next player', (await txt('[data-testid="handoff-name"]')) === 'Ammu');
   ok('story counter is 1', (await page.$eval('[data-testid="story-count"]', (e) => e.dataset.value)) === '1');
+  ok('jar uses singular story', (await page.$eval('#story-word', (e) => e.textContent.trim())) === 'story');
+  ok('jar aria uses singular story', (await page.$eval('#jar', (e) => e.getAttribute('aria-label'))) === '1 story shared');
   ok('ember dropped into the jar', (await page.$$('#embers .ember')).length === 1);
   ok('memory listed', /snow fort/.test(await txt('[data-testid="memories"]')));
   await page.keyboard.press('Enter');

@@ -165,7 +165,10 @@ function renderTable() {
   const sc = $('#story-count');
   sc.textContent = String(count);
   sc.dataset.value = String(count);
-  $('#jar').setAttribute('aria-label', `${count} stories shared`);
+  const word = count === 1 ? 'story' : 'stories';
+  const wordEl = $('#story-word');
+  if (wordEl) wordEl.textContent = word;
+  $('#jar').setAttribute('aria-label', `${count} ${word} shared`);
   const em = $('#embers');
   while (em.children.length < Math.min(count, 40)) {
     const d = document.createElement('span');
